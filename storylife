@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StoryLife</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #fafafa;
+            overflow-x: hidden;
+            color: #262626;
+        }
+
+        /* Barre de navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: white;
+            border-bottom: 1px solid #dbdbdb;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo-svg {
+            width: 30px;
+            height: 30px;
+            margin-right: 8px;
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: bold;
+            color: #000;
+            font-style: italic;
+        }
+
+        .logo-text span {
+            color: #ff0066;
+        }
+
+        /* Contenu principal */
+        .container {
+            display: flex;
+            margin-top: 70px;
+            padding: 20px;
+            max-width: 975px;
+            margin-left: auto;
+            margin-right: auto;
+            padding-bottom: 70px;
+        }
+
+        /* Fil d'actualités */
+        .feed {
+            flex: 1;
+            margin-right: 30px;
+        }
+
+        .story-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding: 10px 0;
+            border: 1px solid #dbdbdb;
+            border-radius: 5px;
+            background-color: white;
+        }
+
+        .story {
+            width: 66px;
+            height: 75px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding-top: 10px;
+        }
+
+        .story-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff0066, #ff6b00);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2px;
+            position: relative;
+        }
+
+        .story-avatar::after {
+            content: '+';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: #0095f6;
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            border: 2px solid white;
+        }
+
+        .story img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .story-username {
+            font-size: 12px;
+            margin-top: 5px;
+            text-align: center;
+            width: 70px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Barre latérale */
+        .sidebar {
+            width: 293px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            cursor: pointer;
+        }
+
+        .user-profile img {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 15px;
+        }
+
+        .user-info h2 {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .user-info p {
+            font-size: 12px;
+            color: #8e8e8e;
+        }
+
+        /* Barre des tâches */
+        .taskbar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: white;
+            border-top: 1px solid #dbdbdb;
+            padding: 12px 0;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .taskbar i {
+            font-size: 26px;
+            cursor: pointer;
+            color: #262626;
+        }
+
+        /* Fenêtre modale pour les stories */
+        .story-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 300;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .story-content-container {
+            position: relative;
+            width: 360px;
+            height: 640px;
+            background-color: transparent;
+            display: flex;
+            flex-direction: column;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .story-header {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            display: flex;
+            align-items: center;
+            z-index: 301;
+        }
+
+        .story-header img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 10px;
+            border: 2px solid #ff0066;
+        }
+
+        .story-header h3 {
+            color: white;
+            font-size: 14px;
+            flex: 1;
+        }
+
+        .story-close {
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            margin-left: auto;
+        }
+
+        .story-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .story-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .story-description {
+            position: absolute;
+            bottom: 80px;
+            left: 15px;
+            color: white;
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 10px;
+            border-radius: 8px;
+            max-width: 80%;
+            font-size: 14px;
+        }
+
+        .story-comments {
+            position: absolute;
+            bottom: 120px;
+            left: 15px;
+            right: 15px;
+            color: white;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .comment {
+            margin-bottom: 10px;
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .comment-input {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            display: flex;
+            align-items: center;
+            background-color: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 20px;
+            z-index: 302;
+        }
+
+        .comment-input input {
+            flex: 1;
+            border: none;
+            background: none;
+            color: white;
+            padding: 8px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .comment-input button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        /* Fenêtre modale pour créer une story */
+        .create-story-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 400;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .create-story-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            width: 400px;
+            max-width: 90%;
+            text-align: center;
+        }
+
+        .create-story-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .create-story-header h2 {
+            font-size: 18px;
+        }
+
+        .close-create-story-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .story-preview {
+            width: 100%;
+            height: 300px;
+            background-color: #f0f0f0;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+
+        .story-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .story-text-input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #dbdbdb;
+            border-radius: 4px;
+            resize: vertical;
+            font-size: 14px;
+        }
+
+        .publish-btn {
+            background-color: #0095f6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        /* Page de profil en plein écran */
+        .profile-page {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: white;
+            z-index: 500;
+            overflow-y: auto;
+        }
+
+        .profile-header {
+            display: flex;
+            padding: 10px 20px;
+            align-items: center;
+            border-bottom: 1px solid #dbdbdb;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .profile-top {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 20px;
+        }
+
+        .profile-stats {
+            display: flex;
+            margin-bottom: 20px;
+            gap: 30px;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-number {
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #8e8e8e;
+        }
+
+        .profile-name {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .profile-bio {
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 20px;
+            max-width: 300px;
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .profile-btn {
+            flex: 1;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #dbdbdb;
+            background: none;
+            cursor: pointer;
+            font-weight: bold;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .profile-tabs {
+            display: flex;
+            justify-content: center;
+            border-top: 1px solid #dbdbdb;
+            margin-top: 20px;
+        }
+
+        .tab {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            margin: 0 30px;
+            cursor: pointer;
+            border-top: 1px solid transparent;
+            font-size: 12px;
+        }
+
+        .tab.active {
+            border-top: 1px solid black;
+            font-weight: bold;
+        }
+
+        .tab i {
+            font-size: 18px;
+            margin-right: 5px;
+        }
+
+        .gallery-section {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+        }
+
+        .gallery-item {
+            aspect-ratio: 1;
+            background-color: #efefef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .no-posts {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 50px;
+            text-align: center;
+            color: #8e8e8e;
+            grid-column: 1 / -1;
+        }
+
+        .no-posts i {
+            font-size: 50px;
+            margin-bottom: 20px;
+            color: #dbdbdb;
+        }
+
+        /* Fenêtre modale pour modifier le profil */
+        .edit-profile-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 600;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .edit-profile-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            width: 400px;
+            max-width: 90%;
+        }
+
+        .edit-profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .edit-profile-header h2 {
+            font-size: 18px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .profile-pic-upload {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-direction: column;
+        }
+
+        .profile-pic-upload img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 10px;
+        }
+
+        .change-pic-btn {
+            background-color: #0095f6;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .form-group input[type="text"],
+        .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #dbdbdb;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        .save-btn {
+            background-color: #0095f6;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <!-- Barre de navigation avec logo intégré -->
+    <nav class="navbar">
+        <div class="logo-container">
+            <svg class="logo-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <!-- Fond du logo (carré arrondi) -->
+                <rect x="10" y="10" width="80" height="80" rx="20" ry="20" fill="url(#logoGradient)"/>
+
+                <!-- Cercle en haut à droite -->
+                <circle cx="80" cy="20" r="12" fill="white"/>
+
+                <!-- Bordure du cercle -->
+                <circle cx="80" cy="20" r="12" fill="none" stroke="#ff0066" stroke-width="2"/>
+
+                <!-- Dégradé pour le fond -->
+                <defs>
+                    <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#405de6"/>
+                        <stop offset="50%" stop-color="#5851db"/>
+                        <stop offset="100%" stop-color="#833ab4"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+            <div class="logo-text">Story<span>Life</span></div>
+        </div>
+        <input type="text" class="search-bar" placeholder="Rechercher">
+        <div class="nav-icons">
+            <i class="fas fa-plus-square" id="createStoryBtn"></i>
+            <i class="fas fa-heart"></i>
+            <i class="fas fa-paper-plane"></i>
+        </div>
+    </nav>
+
+    <!-- Contenu principal -->
+    <div class="container">
+        <!-- Fil d'actualités -->
+        <div class="feed">
+            <!-- Stories -->
+            <div class="story-section" id="storySection">
+                <div class="story" id="addStoryBtn">
+                    <div class="story-avatar">
+                        <img id="profilePicPreview" src="https://via.placeholder.com/60" alt="Profil">
+                    </div>
+                    <div class="story-username">Votre story</div>
+                </div>
+                <!-- Les stories seront ajoutées ici dynamiquement -->
+            </div>
+        </div>
+
+        <!-- Barre latérale -->
+        <div class="sidebar">
+            <div class="user-profile" id="userProfile">
+                <img id="profilePic" src="https://via.placeholder.com/56" alt="Profil">
+                <div class="user-info">
+                    <h2 id="profileName">lucas_duquenoy</h2>
+                    <p id="profileBio">Bienvenue sur mon profil !</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barre des tâches -->
+    <div class="taskbar">
+        <i class="fas fa-home"></i>
+        <i class="fas fa-search" id="searchIconMobile"></i>
+        <i class="fas fa-plus-square" id="createStoryBtnMobile"></i>
+        <i class="fas fa-user" id="profileIcon"></i>
+    </div>
+
+    <!-- Fenêtre modale pour les stories -->
+    <div class="story-modal" id="storyModal">
+        <div class="story-content-container">
+            <div class="story-header">
+                <img id="storyUserPic" src="https://via.placeholder.com/40" alt="Profil">
+                <h3 id="storyUsername">lucas_duquenoy</h3>
+                <button class="story-close" id="closeStory">&times;</button>
+            </div>
+            <div class="story-content">
+                <img class="story-image" id="storyImage" src="" alt="Story">
+                <div class="story-description" id="storyDescription"></div>
+                <div class="story-comments" id="storyComments"></div>
+            </div>
+        </div>
+        <div class="comment-input">
+            <input type="text" id="commentInput" placeholder="Envoyer un message...">
+            <button id="sendComment">➤</button>
+        </div>
+    </div>
+
+    <!-- Fenêtre modale pour créer une story -->
+    <div class="create-story-modal" id="createStoryModal">
+        <div class="create-story-content">
+            <div class="create-story-header">
+                <h2>Créer une story</h2>
+                <button class="close-create-story-btn" id="closeCreateStoryModal">&times;</button>
+            </div>
+            <div class="story-preview" id="storyPreview">
+                <p style="color: #8e8e8e;">Ajoutez une image</p>
+            </div>
+            <textarea class="story-text-input" id="storyTextInput" placeholder="Ajoutez une description..."></textarea>
+            <input type="file" id="storyImageUpload" accept="image/*" style="display: none;">
+            <label for="storyImageUpload" class="publish-btn" style="margin-bottom: 15px;">Choisir une image</label>
+            <button class="publish-btn" id="publishStoryBtn">Publier</button>
+        </div>
+    </div>
+
+    <!-- Page de profil en plein écran -->
+    <div class="profile-page" id="profilePage">
+        <div class="profile-header">
+            <button class="back-btn" id="backBtn">&larr;</button>
+            <h2 id="profilePageName">lucas_duquenoy</h2>
+        </div>
+        <div class="profile-top">
+            <img id="profilePagePic" class="profile-avatar" src="https://via.placeholder.com/100" alt="Profil">
+            <div class="profile-stats">
+                <div class="stat">
+                    <div class="stat-number" id="postsCount">0</div>
+                    <div class="stat-label">publications</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number" id="followersCount">0</div>
+                    <div class="stat-label">abonnés</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number" id="followingCount">0</div>
+                    <div class="stat-label">abonnements</div>
+                </div>
+            </div>
+            <div class="profile-name" id="profilePageUsername">lucas_duquenoy</div>
+            <div class="profile-bio" id="profilePageBio">Bienvenue sur mon profil !</div>
+            <div class="profile-actions">
+                <button class="profile-btn" id="editProfileBtn">Modifier le profil</button>
+            </div>
+        </div>
+        <div class="profile-tabs">
+            <div class="tab active" data-tab="posts">
+                <i class="fas fa-th"></i>
+                <span>PUBLICATIONS</span>
+            </div>
+        </div>
+        <div class="gallery-section" id="postsTab">
+            <!-- Les publications seront ajoutées ici -->
+            <div class="no-posts">
+                <i class="fas fa-camera"></i>
+                <h3>Partagez des photos</h3>
+                <p>Quand vous partagerez des photos, elles apparaîtront ici</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fenêtre modale pour modifier le profil -->
+    <div class="edit-profile-modal" id="editProfileModal">
+        <div class="edit-profile-content">
+            <div class="edit-profile-header">
+                <h2>Modifier le profil</h2>
+                <button class="close-btn" id="closeEditProfileModal">&times;</button>
+            </div>
+            <div class="profile-pic-upload">
+                <img id="editProfilePic" src="https://via.placeholder.com/80" alt="Profil">
+                <input type="file" id="editPicUpload" accept="image/*" style="display: none;">
+                <button class="change-pic-btn" id="changePicBtn">Changer la photo de profil</button>
+            </div>
+            <div class="form-group">
+                <label for="editName">Nom</label>
+                <input type="text" id="editName" placeholder="Nom">
+            </div>
+            <div class="form-group">
+                <label for="editUsername">Nom d'utilisateur</label>
+                <input type="text" id="editUsername" placeholder="Nom d'utilisateur">
+            </div>
+            <div class="form-group">
+                <label for="editBio">Bio</label>
+                <textarea id="editBio" placeholder="Ajoutez une bio..."></textarea>
+            </div>
+            <button class="save-btn" id="saveEditProfile">Enregistrer</button>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let followersCount = 0;
+        let followingCount = 0;
+        let postsCount = 0;
+        let posts = [];
+
+        // Recherche
+        const searchIconMobile = document.getElementById('searchIconMobile');
+        const searchBar = document.querySelector('.search-bar');
+
+        searchIconMobile.addEventListener('click', () => {
+            searchBar.style.display = searchBar.style.display === 'block' ? 'none' : 'block';
+        });
+
+        // Gestion des stories
+        const storyModal = document.getElementById('storyModal');
+        const closeStory = document.getElementById('closeStory');
+        const storyImage = document.getElementById('storyImage');
+        const storyUsername = document.getElementById('storyUsername');
+        const storyUserPic = document.getElementById('storyUserPic');
+        const storyDescription = document.getElementById('storyDescription');
+        const storyComments = document.getElementById('storyComments');
+        const commentInput = document.getElementById('commentInput');
+        const sendComment = document.getElementById('sendComment');
+
+        function openStory(imageUrl, description) {
+            storyImage.src = imageUrl;
+            storyUsername.textContent = document.getElementById('profileName').textContent;
+            storyUserPic.src = document.getElementById('profilePic').src;
+            storyDescription.textContent = description;
+            storyModal.style.display = 'flex';
+        }
+
+        closeStory.addEventListener('click', () => {
+            storyModal.style.display = 'none';
+            storyComments.innerHTML = '';
+        });
+
+        sendComment.addEventListener('click', () => {
+            const commentText = commentInput.value.trim();
+            if (commentText) {
+                const commentElement = document.createElement('div');
+                commentElement.className = 'comment';
+                commentElement.innerHTML = `
+                    <strong>${document.getElementById('profileName').textContent}:</strong>
+                    <span>${commentText}</span>
+                `;
+                storyComments.prepend(commentElement);
+                commentInput.value = '';
+            }
+        });
+
+        commentInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendComment.click();
+            }
+        });
+
+        // Gestion du profil
+        const userProfile = document.getElementById('userProfile');
+        const profileIcon = document.getElementById('profileIcon');
+        const profilePage = document.getElementById('profilePage');
+        const backBtn = document.getElementById('backBtn');
+        const profilePageName = document.getElementById('profilePageName');
+        const profilePagePic = document.getElementById('profilePagePic');
+        const profilePageUsername = document.getElementById('profilePageUsername');
+        const profilePageBio = document.getElementById('profilePageBio');
+        const profilePic = document.getElementById('profilePic');
+        const profilePicPreview = document.getElementById('profilePicPreview');
+        const profileName = document.getElementById('profileName');
+        const profileBio = document.getElementById('profileBio');
+        const followersCountElement = document.getElementById('followersCount');
+        const followingCountElement = document.getElementById('followingCount');
+        const postsCountElement = document.getElementById('postsCount');
+        const postsTab = document.getElementById('postsTab');
+
+        // Page de profil en plein écran
+        userProfile.addEventListener('click', () => {
+            profilePage.style.display = 'block';
+            profilePageName.textContent = profileName.textContent;
+            profilePagePic.src = profilePic.src;
+            profilePageUsername.textContent = profileName.textContent;
+            profilePageBio.textContent = profileBio.textContent;
+            followersCountElement.textContent = followersCount;
+            followingCountElement.textContent = followingCount;
+            postsCountElement.textContent = postsCount;
+
+            updatePostsGallery();
+        });
+
+        profileIcon.addEventListener('click', () => {
+            profilePage.style.display = 'block';
+            profilePageName.textContent = profileName.textContent;
+            profilePagePic.src = profilePic.src;
+            profilePageUsername.textContent = profileName.textContent;
+            profilePageBio.textContent = profileBio.textContent;
+            followersCountElement.textContent = followersCount;
+            followingCountElement.textContent = followingCount;
+            postsCountElement.textContent = postsCount;
+
+            updatePostsGallery();
+        });
+
+        backBtn.addEventListener('click', () => {
+            profilePage.style.display = 'none';
+        });
+
+        function updatePostsGallery() {
+            if (posts.length > 0) {
+                postsTab.innerHTML = '';
+                posts.forEach((post, index) => {
+                    const postElement = document.createElement('div');
+                    postElement.className = 'gallery-item';
+                    postElement.innerHTML = `<img src="${post.content}" alt="Post ${index}">`;
+                    postElement.addEventListener('click', () => {
+                        openStory(post.content, post.description);
+                    });
+                    postsTab.appendChild(postElement);
+                });
+            } else {
+                postsTab.innerHTML = `
+                    <div class="no-posts">
+                        <i class="fas fa-camera"></i>
+                        <h3>Partagez des photos</h3>
+                        <p>Quand vous partagerez des photos, elles apparaîtront ici</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Fenêtre modale pour modifier le profil
+        const editProfileBtn = document.getElementById('editProfileBtn');
+        const editProfileModal = document.getElementById('editProfileModal');
+        const closeEditProfileModal = document.getElementById('closeEditProfileModal');
+        const editProfilePic = document.getElementById('editProfilePic');
+        const editPicUpload = document.getElementById('editPicUpload');
+        const changePicBtn = document.getElementById('changePicBtn');
+        const editName = document.getElementById('editName');
+        const editUsername = document.getElementById('editUsername');
+        const editBio = document.getElementById('editBio');
+        const saveEditProfile = document.getElementById('saveEditProfile');
+
+        editProfileBtn.addEventListener('click', () => {
+            editProfileModal.style.display = 'flex';
+            editProfilePic.src = profilePic.src;
+            editName.value = profileName.textContent;
+            editUsername.value = profileName.textContent;
+            editBio.value = profileBio.textContent;
+        });
+
+        closeEditProfileModal.addEventListener('click', () => {
+            editProfileModal.style.display = 'none';
+        });
+
+        changePicBtn.addEventListener('click', () => {
+            editPicUpload.click();
+        });
+
+        editPicUpload.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    editProfilePic.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        saveEditProfile.addEventListener('click', () => {
+            profilePic.src = editProfilePic.src;
+            profilePicPreview.src = editProfilePic.src;
+            profilePagePic.src = editProfilePic.src;
+            profileName.textContent = editUsername.value;
+            profilePageUsername.textContent = editUsername.value;
+            profileBio.textContent = editBio.value;
+            profilePageBio.textContent = editBio.value;
+            editProfileModal.style.display = 'none';
+        });
+
+        // Gestion de la création de story
+        const createStoryBtn = document.getElementById('createStoryBtn');
+        const createStoryBtnMobile = document.getElementById('createStoryBtnMobile');
+        const createStoryModal = document.getElementById('createStoryModal');
+        const closeCreateStoryModal = document.getElementById('closeCreateStoryModal');
+        const storyImageUpload = document.getElementById('storyImageUpload');
+        const storyPreview = document.getElementById('storyPreview');
+        const storyTextInput = document.getElementById('storyTextInput');
+        const publishStoryBtn = document.getElementById('publishStoryBtn');
+        const storySection = document.getElementById('storySection');
+        const addStoryBtn = document.getElementById('addStoryBtn');
+
+        // Bouton pour ajouter une story
+        addStoryBtn.addEventListener('click', () => {
+            createStoryModal.style.display = 'flex';
+        });
+
+        createStoryBtn.addEventListener('click', () => {
+            createStoryModal.style.display = 'flex';
+        });
+
+        createStoryBtnMobile.addEventListener('click', () => {
+            createStoryModal.style.display = 'flex';
+        });
+
+        closeCreateStoryModal.addEventListener('click', () => {
+            createStoryModal.style.display = 'none';
+            storyPreview.innerHTML = '<p style="color: #8e8e8e;">Ajoutez une image</p>';
+            storyTextInput.value = '';
+        });
+
+        storyImageUpload.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    storyPreview.innerHTML = `<img src="${e.target.result}" alt="Story Preview">`;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        publishStoryBtn.addEventListener('click', () => {
+            const storyImageSrc = storyPreview.querySelector('img')?.src;
+            const storyDescription = storyTextInput.value;
+
+            if (storyImageSrc) {
+                // Ajouter la nouvelle story dans la section des stories
+                const newStory = document.createElement('div');
+                newStory.className = 'story';
+                newStory.innerHTML = `
+                    <div class="story-avatar">
+                        <img src="${profilePic.src}" alt="Story">
+                    </div>
+                    <div class="story-username">${profileName.textContent}</div>
+                `;
+
+                // Ajouter à la liste des posts
+                posts.unshift({
+                    content: storyImageSrc,
+                    description: storyDescription
+                });
+
+                newStory.onclick = () => openStory(storyImageSrc, storyDescription);
+
+                // Ajouter avant le bouton "Votre story"
+                if (storySection.firstChild.id === 'addStoryBtn') {
+                    storySection.insertBefore(newStory, storySection.firstChild.nextSibling);
+                } else {
+                    storySection.prepend(newStory);
+                }
+
+                // Incrémenter le compteur de posts
+                postsCount++;
+                postsCountElement.textContent = postsCount;
+
+                // Afficher directement la story
+                openStory(storyImageSrc, storyDescription);
+
+                // Mettre à jour la galerie si on est sur la page de profil
+                if (profilePage.style.display === 'block') {
+                    updatePostsGallery();
+                }
+
+                // Fermer la modale
+                createStoryModal.style.display = 'none';
+                storyPreview.innerHTML = '<p style="color: #8e8e8e;">Ajoutez une image</p>';
+                storyTextInput.value = '';
+            } else {
+                alert('Veuillez choisir une image pour votre story.');
+            }
+        });
+    </script>
+</body>
+</html>
